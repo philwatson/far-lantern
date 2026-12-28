@@ -1,0 +1,13 @@
+# Far Lantern (working title)
+
+A story-led space adventure for phone and computer. No combat.
+
+- `src/world.js`: 3D places, figures and the four art styles
+- `src/content.js`: creation options, gear, fixtures, strangers, vistas (safe to read)
+- `src/game.js`: rules, saving, pages
+- `src/live.js`: the optional live storyteller (Claude)
+- `src/connect.js`: connecting a player's own AI. Keys stay in the player's browser
+- `src/sealed.js`: the hidden mysteries, encoded. **Decoding it spoils the game**
+- `web/`: icons and offline support for the website
+- `node build.mjs`: makes `docs/` (the website), `site/` (the claude.ai page) and `dist/far-lantern.html` (one file, no connection needed)
+- `node test/bot.js 12`: plays whole games at random. `node test/live.js`: checks the live layer. `node test/connect.js`: checks each way of connecting an AI

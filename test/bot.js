@@ -1,0 +1,15 @@
+// Plays whole games at random with 3D switched off, looking for crashes, dead ends and unfinishable stories. node test/bot.js [games]
+const { chromium } = require('playwright'); (async () => {
+  const b = await chromium.launch(), N = +process.argv[2] || 12; const res = await Promise.all([0, 1, 2].map(async () => {
+    const p = await b.newPage(), errs = new Set(); p.on('pageerror', e => errs.add(e.stack.slice(0, 600)));
+    await p.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; }); await p.goto('file://' + __dirname + '/../site/index.html'); await p.waitForTimeout(400);
+    const out = await p.evaluate(async N => {
+      addEventListener('error', () => window.__err = 1); const tick = () => new Promise(r => setTimeout(r, 0)), B = t => [...document.querySelectorAll('#body button')].find(b => b.textContent.startsWith(t)), log = [];
+      for (let g = 0; g < N; g++) {
+        B('Make a new traveller').click(); await tick(); B('Play without AI')?.click(); await tick(); B('Roll again').click(); for (let i = 0; i < 5; i++) { const o = [...document.querySelectorAll('.opts button:not(:disabled),.sw button')]; for (let j = 0; j < 4 && o.length; j++) { o[Math.random() * o.length | 0]?.click(); await tick(); } B('Next').click(); } B('Set out').click(); await tick(); B('Board').click(); await tick();
+        let n = 0, st; while (n++ < 900 && !window.__err) { st = PL.debug(); if (st.screen === 'over') break; const bs = [...document.querySelectorAll('#body button:not(:disabled)')].filter(b => !/^Read back|Walk back/.test(b.textContent)); if (!bs.length) { log.push('dead end: ' + document.querySelector('#body').innerText.slice(0, 200)); break; } const T = b => b.textContent, z = st.screen === 'zone', found = z && st.S.trace.includes(st.Z.site), act = bs.filter(b => b.closest('#act')), neu = bs.filter(b => b.closest('.paths') && !/been there|aboard/.test(T(b))), off = bs.find(b => /^Take off/.test(T(b)) && (found || st.Z.site < 0)), trail = bs.find(b => /trail leads here|Towards the trail/.test(T(b)));
+          const R = a => a[Math.random() * a.length | 0]; (Math.random() < .25 ? R(bs) : act.length ? R(act) : trail || off || (neu.length ? R(neu) : R(bs))).click(); await tick(); await tick(); }
+        const { S } = PL.debug(); if (/undefined|NaN|\{c\}|\[object/.test(document.body.innerText)) log.push('bad text: ' + document.body.innerText.slice(0, 300)); log.push([st.screen, 'clicks ' + n, 'day ' + S.day, 'wonders ' + S.wonders.length, 'zones ' + Object.keys(S.zones).length, 'save ' + JSON.stringify(S).length].join(' ')); B('Break the seal')?.click(); if (!B('Make a new traveller')) break;
+      if (window.__err) break; } return log; }, N); return { out, errs: [...errs] };
+  })); const all = res.flatMap(r => r.out), done = all.filter(l => l.startsWith('over')); console.log(`${done.length} games finished`); console.log(done.slice(0, 6).join('\n')); console.log(all.filter(l => !l.startsWith('over')).slice(0, 5)); console.log([...new Set(res.flatMap(r => r.errs))].slice(0, 5).join('\n\n') || 'no errors'); await b.close();
+})();
