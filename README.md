@@ -7,6 +7,7 @@ A story-led space adventure for phone and computer. No combat.
 - `src/more.js`: later additions to those decks. Only add to the ends; saved games count from the front
 - `src/cast.js`: characters met twice, and quiet talks with the companion
 - `src/pasts.js`: backgrounds, and the memories that go with them
+- `src/friends.js`: companion shapes and natures
 - `src/game.js`: rules, saving, pages
 - `src/live.js`: the optional live storyteller (Claude)
 - `src/connect.js`: connecting a player's own AI. Keys stay in the player's browser
