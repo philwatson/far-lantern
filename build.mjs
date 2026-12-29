@@ -1,7 +1,7 @@
 // node build.mjs: encodes the sealed stories, fills site/ (to publish) and dist/far-lantern.html (one file, plays with no connection)
 import fs from 'fs'; import { createRequire } from 'module'; const r = createRequire(import.meta.url), rd = f => fs.readFileSync(f, 'utf8');
 // The readable stories are kept out of the public repository. Without them, the encoded copy already in src/ is used.
-if (fs.existsSync('sealed/DO-NOT-OPEN-3.js')) { const lib = [...r('./sealed/DO-NOT-OPEN-1.js'), ...r('./sealed/DO-NOT-OPEN-2.js')], word = r('./sealed/DO-NOT-OPEN-3.js'); lib.forEach((s, i) => { s.w = word[i]; });
+if (fs.existsSync('sealed/DO-NOT-OPEN-4.js')) { const lib = [...r('./sealed/DO-NOT-OPEN-1.js'), ...r('./sealed/DO-NOT-OPEN-2.js')], word = r('./sealed/DO-NOT-OPEN-3.js'), folk = r('./sealed/DO-NOT-OPEN-4.js'); lib.forEach((s, i) => { s.w = word[i]; s.p = folk[i]; });
   fs.writeFileSync('src/sealed.js', '// The sealed stories, encoded so that nobody reads one by accident.\nPL.SEALED="' + Buffer.from(JSON.stringify(lib)).toString('base64') + '";\n'); }
 fs.rmSync('site', { recursive: true, force: true }); fs.cpSync('src', 'site', { recursive: true }); fs.mkdirSync('dist', { recursive: true });
 const css = rd('src/style.css').replace(/url\((fonts\/[^)]+)\)/g, (_, f) => `url(data:font/woff2;base64,${fs.readFileSync('src/' + f).toString('base64')})`);

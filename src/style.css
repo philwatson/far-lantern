@@ -63,3 +63,4 @@ dialog .entry{border-top:2px dotted var(--ink);padding-top:12px;margin-top:12px}
 .pips{display:flex;gap:4px;flex:none}.pips i{width:11px;height:11px;border-radius:50%;border:2px solid var(--paper)}.pips i.on{background:var(--paper)}.pips i.now{background:var(--acc)}
 .chapter,.word,.theory{border:2px solid var(--ink);border-radius:6px;padding:12px 14px 4px;margin:0 0 14px}.word{background:var(--alt)}.theory{margin-top:14px}
 .pin.lead i{background:var(--acc)}
+.said{font-weight:700;border-top:2px dotted var(--ink);padding-top:12px;margin-top:6px;scroll-margin-top:12px}
