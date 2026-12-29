@@ -5,7 +5,7 @@ const C = PL.connect = { hosted: !!window.claude, // inside claude.ai a page may
   SERVICES: {
     gemini: { name: 'Gemini', maker: 'Google', url: 'https://aistudio.google.com/apikey', how: 'Sign in with a Google account, choose Create API key, and copy it.', note: 'There is a free allowance at the time of writing. On it, Google may use what is sent to improve its products.' },
     openai: { name: 'ChatGPT', maker: 'OpenAI', url: 'https://platform.openai.com/api-keys', how: 'Sign in, choose Create new secret key, and copy it.', note: 'A key is billed by use, separately from a ChatGPT subscription. Set a small monthly limit there first.' },
-    anthropic: { name: 'Claude', maker: 'Anthropic', url: 'https://platform.claude.com/settings/keys', how: 'Sign in, choose Create key, and copy it.', note: 'A key is billed by use, separately from a Claude subscription. Set a small spend limit there first.' }
+    anthropic: { name: 'Claude', maker: 'Anthropic', url: 'https://platform.claude.com/settings/keys', how: 'Sign in and choose Create key. If it asks where you will use it, choose Somewhere else. Then copy the key.', note: 'A key is billed by use, separately from a Claude subscription. Set a small spend limit there first.' }
   } };
 const fail = (code, message) => { throw { code, message }; };
 async function call(url, headers, body, signal) {
