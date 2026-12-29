@@ -1,4 +1,4 @@
-# Far Lantern (working title)
+# Phil's Lantern
 
 A story-led space adventure for phone and computer. No combat.
 
