@@ -52,8 +52,15 @@ const G = {
   hem: new T.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), tor: new T.TorusGeometry(1, .12, 8, 40), arc: new T.TorusGeometry(1, .16, 8, 24, Math.PI), disc: new T.CylinderGeometry(1, 1, .12, 28), oct: new T.OctahedronGeometry(1, 0),
   cap: new T.CapsuleGeometry(1, 1, 4, 12)
 };
+const tiles = {};
+function cloth(color, geo, s) {
+  const [a, n, b] = color.split('|'), [sx, sy] = Array.isArray(s) ? s : [s, s], big = Math.max(sx, sy) > 1.2 && geo !== 'cyl' ? 1 : .46, flat = geo === 'box', U = Math.max(1, Math.round((flat ? sx : 6.283 * sx) / big)), V = Math.max(1, Math.round(sy * ({ cap: 3, sph: 2, hem: 1 }[geo] || 1) / big)), key = color + U + ',' + V; if (mats[key]) return mats[key];
+  const id = color; if (!tiles[id]) { const c = document.createElement('canvas'); c.width = c.height = 128; PL.tile(c.getContext('2d'), 128, +n, a, b); tiles[id] = c; }
+  const t = new T.CanvasTexture(tiles[id]); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(U, V); t.anisotropy = 4; const m = new T.MeshLambertMaterial({ map: t, side: T.DoubleSide }); m.onBeforeCompile = lit; return mats[key] = m;
+}
+const dyed = (c, pat, second) => pat ? `${c}|${pat}|${second}` : c;
 function add(g, geo, color, p = [0, 0, 0], s = 1, r = [0, 0, 0], glow) {
-  const m = new T.Mesh(G[geo], mat(color, glow)); m.position.set(...p); Array.isArray(s) ? m.scale.set(...s) : m.scale.setScalar(s); m.rotation.set(...r);
+  const m = new T.Mesh(G[geo], color.includes('|') ? (glow ? mat(color.split('|')[0], 1) : cloth(color, geo, s)) : mat(color, glow)); m.position.set(...p); Array.isArray(s) ? m.scale.set(...s) : m.scale.setScalar(s); m.rotation.set(...r);
   m.castShadow = !glow; m.receiveShadow = !glow; g.add(m); return m;
 }
 
@@ -123,23 +130,44 @@ const P = {
 PL.PROPS = Object.keys(P);
 
 // ---------- the people ----------
-PL.figure = look => { // look: suit, trim, skin, hair colours; helm 0-3; build 0-2; cloak bool
-  const g = new T.Group(), a = (...x) => add(g, ...x), w = [.85, 1, 1.22][look.build], ink = '#1a1430';
-  const legs = [-.22, .22].map(x => { const l = new T.Group(); l.position.set(x * w, .95, 0); add(l, 'cyl', look.suit, [0, -.4, 0], [.16 * w, .8, .16 * w]); add(l, 'box', look.trim, [0, -.85, .07], [.3 * w, .2, .46]); g.add(l); return l; });
-  a('cap', look.suit, [0, 1.38, 0], [.36 * w, .42, .3 * w]); a('cyl', look.trim, [0, 1.1, 0], [.4 * w, .12, .34 * w]);
-  const arms = [-1, 1].map(s => { const l = new T.Group(); l.position.set(s * .44 * w, 1.72, 0); add(l, 'cyl', look.suit, [s * .06, -.32, 0], [.12 * w, .66, .12 * w], [0, 0, s * .14]); add(l, 'sph', look.trim, [s * .1, -.68, 0], .14 * w); g.add(l); return l; });
-  a('box', look.trim, [0, 1.5, -.4], [.56 * w, .74, .3]);
-  a('sph', look.skin, [0, 2.24, 0], .3); a('hem', look.hair, [0, 2.28, -.03], [.34, .32, .34], [-.35, 0, 0]);
-  for (const x of [-.1, .1]) a('sph', ink, [x, 2.26, .28], .042);
-  if (look.helm === 0) { a('tor', look.trim, [0, 1.98, 0], [.36, .36, .6], [1.57, 0, 0]); }
-  if (look.helm === 1) { a('hem', look.trim, [0, 2.3, -.02], [.42, .36, .42]); a('box', look.trim, [0, 2.36, .3], [.6, .08, .34]); }
-  if (look.helm === 2) { a('disc', look.trim, [0, 2.48, 0], [.68, .6, .68]); a('cyl', look.trim, [0, 2.62, 0], [.3, .34, .3]); }
-  if (look.helm === 3) { a('sph', look.trim, [0, 2.28, -.1], [.42, .44, .4]); a('sph', '#ffd76a', [0, 2.28, .12], [.32, .28, .28]); }
-  if (look.cloak) { a('cone', look.trim, [0, 1.18, -.5], [.6 * w, 1.7, .26], [.1, 0, 0]); }
+PL.figure = look => { // suit, trim, skin, hair colours; pat, tpat patterns; helm, build, life, hairdo, beard, cloak
+  const g = new T.Group(), a = (...x) => add(g, ...x), w = [.85, 1, 1.22][look.build] || 1, ink = '#1a1430', suit = dyed(look.suit, look.pat, look.trim), trim = dyed(look.trim, look.tpat, look.suit), skin = look.skin, hair = look.hair, life = look.life || 0, moves = [];
+  const legs = [-.22, .22].map(x => { const l = new T.Group(); l.position.set(x * w, .95, 0); add(l, 'cyl', suit, [0, -.4, 0], [.16 * w, .8, .16 * w]); add(l, 'box', look.trim, [0, -.85, .07], [.3 * w, .2, .46]); g.add(l); return l; });
+  a('cap', suit, [0, 1.38, 0], [.36 * w, .42, .3 * w]); a('cyl', look.trim, [0, 1.1, 0], [.4 * w, .12, .34 * w]); a('sph', '#ffd76a', [0, 1.1, .34 * w], [.09, .09, .04]);
+  const arms = [-1, 1].map(s => { const l = new T.Group(); l.position.set(s * .44 * w, 1.72, 0); add(l, 'cyl', suit, [s * .06, -.32, 0], [.12 * w, .66, .12 * w], [0, 0, s * .14]); add(l, 'sph', life === 4 ? skin : look.trim, [s * .1, -.68, 0], .14 * w); g.add(l); return l; });
+  a('box', trim, [0, 1.5, -.4], [.56 * w, .74, .3]);
+  // heads
+  const eye = (x, y, z, r = .042, c = ink) => { for (const s of [-1, 1]) a('sph', c, [x * s, y, z], r); }, H = 2.24;
+  if (life === 4) { a('box', skin, [0, H, 0], [.52, .5, .48]); eye(.12, H + .04, .25, .07, '#ffd76a'); a('box', ink, [0, H - .14, .245], [.22, .04, .02]); for (const s of [-1, 1]) a('cyl', look.trim, [s * .3, H, 0], [.08, .1, .08], [0, 0, 1.57]); }
+  else if (life === 7) { a('dod', skin, [0, H, 0], [.36, .35, .33], [.3, .4, 0]); eye(.13, H + .03, .3); a('dod', skin, [.2, H + .3, -.05], .12); a('dod', hair, [-.14, H + .32, -.02], .15); }
+  else if (life === 8) { a('sph', skin, [0, H, 0], .31, undefined, 1); eye(.1, H + .02, .3); const h = a('tor', hair, [0, H + .06, -.1], [.52, .52, .5]); moves.push(t => { h.rotation.z = t * .5; }); for (let i = 0; i < 5; i++) a('oct', '#ffd76a', [Math.cos(i * 1.257 + .3) * .52, H + .06 + Math.sin(i * 1.257 + .3) * .52, -.1], .07, undefined, 1); }
+  else if (life === 2) { a('sph', skin, [0, H - .03, 0], [.38, .29, .33]); for (const s of [-1, 1]) { a('sph', skin, [s * .2, H + .24, .1], .13); a('sph', '#fff3da', [s * .2, H + .25, .19], .085); a('sph', ink, [s * .2, H + .25, .26], .045); } a('box', ink, [0, H - .1, .3], [.34, .025, .06]); }
+  else { a('sph', skin, [0, H, 0], life === 6 ? [.33, .38, .33] : .3); eye(life === 6 ? .14 : .1, H + .02, life === 6 ? .29 : .28, life === 6 ? .065 : .042);
+    if (life === 1) { a('sph', '#fff3da', [0, H - .09, .25], [.14, .1, .1]); a('sph', ink, [0, H - .04, .35], .035); for (const s of [-1, 1]) { a('cone', skin, [s * .19, H + .34, 0], [.12, .28, .08], [0, 0, -s * .25]); for (const y of [-.06, -.12]) a('cyl', ink, [s * .24, H + y, .28], [.008, .26, .008], [0, 0, 1.57 + s * y * 2]); } }
+    if (life === 3) { a('cone', '#ffb03a', [0, H - .05, .4], [.09, .3, .09], [1.57, 0, 0]); for (let i = 0; i < 3; i++) a('cone', hair, [0, H + .38 - i * .06, -.04 - i * .13], [.06, .34, .06], [-.4 - i * .4, 0, 0]); }
+    if (life === 5) for (let i = 0; i < 7; i++) { const q = i * .9; a('sph', i % 2 ? hair : '#6fb86a', [Math.cos(q) * .2, H + .28 + (i % 3) * .06, Math.sin(q) * .18 - .04], [.1, .2, .04], [Math.sin(q) * .7, -q, -Math.cos(q) * .7]); }
+    if (life === 6) { const l = [...Array(5)].map((_, i) => a('cone', skin, [-.2 + i * .1, H - .36, .24 - Math.abs(i - 2) * .03], [.055, .36, .055], [Math.PI, 0, 0])); moves.push(t => l.forEach((m, i) => { m.rotation.z = Math.sin(t * 1.6 + i) * .2; })); } }
+  if (life === 1) { const q = a('cyl', skin, [0, 1.05, -.55], [.06, .8, .06], [-.8, 0, 0]); moves.push(t => { q.rotation.z = Math.sin(t * 2) * .35; }); }
+  if (life === 3) a('cone', skin, [0, .95, -.5], [.22, .7, .08], [-2.4, 0, 0]);
+  // hair, for heads that have it
+  const does = look.hairdo ?? 0; if (life < 2 || life === 5 && 0) { if (does !== 5) a('hem', hair, [0, H + .04, -.03], [.34, .32, .34], [-.35, 0, 0]);
+    if (does === 1) { a('box', hair, [0, H - .2, -.24], [.54, .66, .16]); for (const s of [-1, 1]) a('cyl', hair, [s * .28, H - .16, -.06], [.07, .5, .1]); }
+    if (does === 2) for (let i = 0; i < 11; i++) { const q = i * .571; a('sph', hair, [Math.cos(q) * .28, H + .12 + (i % 2) * .16, Math.sin(q) * .24 - .1], .14); }
+    if (does === 3) a('sph', hair, [0, H + .42, -.14], .16);
+    if (does === 4) for (const s of [-1, 1]) for (let i = 0; i < 4; i++) a('sph', i === 3 ? look.trim : hair, [s * .3, H - .06 - i * .15, 0], i === 3 ? .055 : .085); }
+  if (look.beard && life < 2) { a('sph', hair, [0, H - .2, .16], [.22, .2, .16]); a('box', hair, [0, H - .09, .29], [.2, .05, .05]); }
+  if (look.helm === 0) { a('tor', trim, [0, 1.98, 0], [.36, .36, .6], [1.57, 0, 0]); }
+  if (look.helm === 1) { a('hem', trim, [0, 2.32, -.02], [.42, .36, .42]); a('box', trim, [0, 2.36, .36], [.56, .07, .34]); }
+  if (look.helm === 2) { a('disc', trim, [0, 2.5, 0], [.68, .6, .68]); a('cyl', trim, [0, 2.64, 0], [.3, .34, .3]); a('cyl', look.suit, [0, 2.55, 0], [.31, .08, .31]); }
+  if (look.helm === 3) { a('sph', trim, [0, 2.28, -.12], [.42, .44, .4]); a('sph', '#ffd76a', [0, 2.28, .12], [.34, .3, .3]); }
+  if (look.helm === 4) { a('cyl', trim, [0, 2, 0], [.38, .22, .38]); a('box', trim, [.2, 1.72, .3], [.18, .6, .08], [0, 0, .1]); }
+  if (look.helm === 5) { for (const s of [-1, 1]) a('tor', trim, [s * .12, 2.27, .31], [.11, .11, .6]); a('box', trim, [0, 2.27, .33], [.08, .03, .03]); }
+  if (look.cloak) { a('cone', trim, [0, 1.18, -.5], [.6 * w, 1.7, .26], [.1, 0, 0]); }
+  g.userData.anim = t => moves.forEach(f => f(t));
   g.userData.walk = (t, on) => { const s = on ? Math.sin(t * 9) * .7 : 0; legs[0].rotation.x = s; legs[1].rotation.x = -s; arms[0].rotation.x = -s * .8; arms[1].rotation.x = s * .8; };
   return g;
 };
-PL.buddy = (form, color) => {
+PL.buddy = (form, plain, pat) => { const color = dyed(plain, pat, '#f5ead0');
   const g = new T.Group(), a = (...x) => add(g, ...x), ink = '#1a1430', w = [];
   if (form === 'robot') { a('box', color, [0, .8, 0], [.7, .7, .6]); a('hem', '#f5ead0', [0, 1.15, 0], .38); a('sph', '#ffd76a', [0, 1.28, .3], .12, 0 || [0, 0, 0], 1); a('sph', ink, [-.24, .22, 0], .22); a('sph', ink, [.24, .22, 0], .22); a('cyl', color, [.2, 1.7, 0], [.03, .5, .03]); }
   if (form === 'beast') { a('sph', color, [0, .6, 0], [.42, .4, .66]); a('sph', color, [0, 1, .56], .34); for (const x of [-.16, .16]) { a('cone', color, [x * 1.2, 1.42, .5], [.12, .4, .1]); a('sph', ink, [x, 1.06, .86], .05); a('cyl', color, [x * 1.5, .2, .35], [.1, .5, .1]); a('cyl', color, [x * 1.5, .2, -.35], [.1, .5, .1]); } const q = a('cone', '#f5ead0', [0, .95, -.8], [.16, .8, .16], [-.8, 0, 0]); w.push(t => { q.rotation.z = Math.sin(t * 6) * .4; }); }
@@ -160,7 +188,7 @@ PL.buddy = (form, color) => {
   if (form === 'clock') { a('disc', color, [0, .95, 0], [.6, 3.4, .6], [1.57, 0, 0]); a('disc', cream, [0, .95, .19], [.48, .6, .48], [1.57, 0, 0]); eyes(1.1, .25, .17, .06); const m = a('box', ink, [0, .92, .26], [.05, .36, .03]), h = a('box', ink, [0, .92, .27], [.06, .22, .03]); for (const x of [-.32, .32]) { a('hem', gold, [x, 1.55, 0], .2); a('cyl', ink, [x * .8, .2, 0], [.07, .4, .07]); a('sph', ink, [x * .8, .05, .08], [.13, .08, .18]); } w.push(t => { m.rotation.z = -t * .5; h.rotation.z = -t * .05 - 1; }); }
   g.userData.anim = t => w.forEach(f => f(t)); return g;
 };
-PL.ship = (hull, color, trim) => {
+PL.ship = (hull, plain, trim, pat) => { const color = dyed(plain, pat, trim);
   const g = new T.Group(), a = (...x) => add(g, ...x), ink = '#1a1430', leg = r => { for (let i = 0; i < 3; i++) { const q = i * 2.094 + .5; a('cyl', trim, [Math.cos(q) * r, .8, Math.sin(q) * r], [.12, 2, .12], [Math.sin(q) * .4, 0, -Math.cos(q) * -.4]); a('disc', trim, [Math.cos(q) * r * 1.2, .06, Math.sin(q) * r * 1.2], [.5, 1, .5]); } };
   if (hull === 0) { leg(1.7); a('tap', color, [0, 3.6, 0], [1.5, 4.4, 1.5], [Math.PI, 0, 0]); a('cone', trim, [0, 7.1, 0], [1.5, 2.8, 1.5]); a('disc', '#ffe08a', [0, 4.6, 1.35], [.55, 1, .55], [1.45, 0, 0], 1); for (let i = 0; i < 3; i++) { const q = i * 2.094 + .5; a('box', trim, [Math.cos(q) * 1.4, 2.2, Math.sin(q) * 1.4], [1.2, 1.9, .16], [0, -q, 0]); } }
   if (hull === 1) { leg(2.2); a('sph', color, [0, 2.7, 0], [3.2, .95, 3.2]); a('hem', '#ffe08a', [0, 3.3, 0], [1.4, 1.3, 1.4], undefined, 1); a('tor', trim, [0, 2.7, 0], [3.2, 3.2, 1.6], [1.57, 0, 0]); a('cyl', trim, [0, 5, 0], [.06, 1.4, .06]); a('sph', trim, [0, 5.8, 0], .2); }
@@ -232,7 +260,7 @@ PL.World = class {
 
   // def: {seed, kind, hue, nodes:[{id,x,z,prop}], flat}
   load(def, who) {
-    this.free(); this.def = def; const c = this.pal = PL.palette(def.kind, def.hue || 0), r = PL.rng(def.seed), sc = this.sc = new T.Scene(); this.anim = []; this.trail = null; this.nodes = {}; this.path = null;
+    this.free(); this.eye = null; this.def = def; const c = this.pal = PL.palette(def.kind, def.hue || 0), r = PL.rng(def.seed), sc = this.sc = new T.Scene(); this.anim = []; this.trail = null; this.nodes = {}; this.path = null;
     const n2 = noise2(def.seed), k = def.kind, R = def.R || 34, void_ = k === 'chart';
     const base = (x, z) => {
       const d = Math.hypot(x, z), n = n2(x * .06 + 20, z * .06 + 20), m = n2(x * .13 + 3, z * .13 + 50);
@@ -257,12 +285,12 @@ PL.World = class {
     // lights
     const sun = this.sun = new T.DirectionalLight('#fff', Math.PI); sun.position.set(-34, 46, 26); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); Object.assign(sun.shadow.camera, { left: -44, right: 44, top: 44, bottom: -44, far: 140 }); sun.shadow.bias = -.002; sun.shadow.normalBias = .25; sc.add(sun);
     // landmarks
-    for (const n of def.nodes) { const g = this.nodes[n.id] = new T.Group(), q = PL.rng(PL.hash(def.seed, n.id)); if (n.prop === 'ship' && who) { const s = PL.ship(who.ship.hull, who.ship.color, who.ship.trim); g.add(s); } else if (P[n.prop]) P[n.prop]((geo, col, p, s, ro, gl) => add(g, geo, col, p, s, ro, gl), n.c || c, q, this.anim);
+    for (const n of def.nodes) { const g = this.nodes[n.id] = new T.Group(), q = PL.rng(PL.hash(def.seed, n.id)); if (n.prop === 'ship' && who) { const s = PL.ship(who.ship.hull, who.ship.color, who.ship.trim, who.ship.pat); g.add(s); } else if (P[n.prop]) P[n.prop]((geo, col, p, s, ro, gl) => add(g, geo, col, p, s, ro, gl), n.c || c, q, this.anim);
       const s = n.s || 1; g.scale.setScalar(s); const back = void_ ? 0 : 4.4; const a = Math.atan2(n.x, n.z + .01); n.face = a; g.position.set(n.x - (void_ ? 0 : Math.sin(.6) * back), n.y, n.z - (void_ ? 0 : Math.cos(.6) * back)); if (!void_) g.rotation.y = .6; sc.add(g); }
     if (!void_) this.scatter(R, c, r, k);
     // people
-    this.fig = null; this.hero = new T.Group(); if (who) { if (void_) { const s = PL.ship(who.ship.hull, who.ship.color, who.ship.trim); s.scale.setScalar(.36); s.position.y = 2.6; this.hero.add(s); } else { const f = this.fig = PL.figure(who.look); f.scale.setScalar(1.25); this.hero.add(f); } }
-    sc.add(this.hero); this.pal2 = null; if (who && !void_) { const b = this.pal2 = PL.buddy(who.comp.form, who.comp.color); b.scale.setScalar(1.15); sc.add(b); }
+    this.fig = null; this.hero = new T.Group(); if (who) { if (void_) { const s = PL.ship(who.ship.hull, who.ship.color, who.ship.trim, who.ship.pat); s.scale.setScalar(.36); s.position.y = 2.6; this.hero.add(s); } else { const f = this.fig = PL.figure(who.look); f.scale.setScalar(1.25); this.hero.add(f); } }
+    sc.add(this.hero); this.pal2 = null; if (who && !void_) { const b = this.pal2 = PL.buddy(who.comp.form, who.comp.color, who.comp.pat); b.scale.setScalar(1.15); sc.add(b); }
     const u = this.u; u.style.value = c.style; u.ink.value.set(c.ink); c.sky.forEach((s, i) => u['s' + i].value.set(s)); u.pc.value.set(c.planet); u.alt.value.set(c.alt);
     const q = def.planet ?? r() * 6.28; u.pd.value.set(Math.sin(q), -.12 + r() * .3, Math.cos(q)).normalize();
     this.dist = def.dist || 58; this.yaw = def.yaw ?? .5; this.pitch = def.pitch ?? .62; this.spin = def.spin || 0; this.place(def.at || def.nodes[0]?.id); this.look.copy(this.goal());
@@ -270,8 +298,8 @@ PL.World = class {
   // swap the travellers and their ship without rebuilding the place
   dress(who) {
     if (this.fig) this.hero.remove(this.fig); if (this.pal2) this.sc.remove(this.pal2); const f = this.fig = PL.figure(who.look); f.scale.setScalar(1.25); this.hero.add(f);
-    const b = this.pal2 = PL.buddy(who.comp.form, who.comp.color); b.scale.setScalar(1.15); this.sc.add(b); this.follow(true);
-    const n = this.def.nodes.find(n => n.prop === 'ship'); if (n) { const g = this.nodes[n.id]; g.clear(); g.add(PL.ship(who.ship.hull, who.ship.color, who.ship.trim)); }
+    const b = this.pal2 = PL.buddy(who.comp.form, who.comp.color, who.comp.pat); b.scale.setScalar(1.15); this.sc.add(b); this.follow(true);
+    const n = this.def.nodes.find(n => n.prop === 'ship'); if (n) { const g = this.nodes[n.id]; g.clear(); g.add(PL.ship(who.ship.hull, who.ship.color, who.ship.trim, who.ship.pat)); }
   }
   terrain(R, c, n2, r, k) {
     const seg = 120, rings = 46, pos = [], uv = [], idx = [], edge = a => R * (.93 + .14 * n2(Math.cos(a) * 2 + 7, Math.sin(a) * 2 + 7)) * (k === 'station' || k === 'dock' ? 1 : 1);
@@ -322,20 +350,20 @@ PL.World = class {
   place(id) { const n = this.def.nodes.find(n => n.id === id); if (!n) return; this.at = n; this.hero.position.set(n.x, this.H(n.x, n.z), n.z); this.hero.rotation.y = this.yaw; this.follow(true); this.path = null; }
   follow(snap) { if (!this.pal2) return; const a = this.hero.rotation.y, x = this.hero.position.x - Math.cos(a) * 1.8 + Math.sin(a) * .5, z = this.hero.position.z + Math.sin(a) * 1.8 + Math.cos(a) * .5, p = this.pal2.position, f = snap ? 1 : .08; p.x = lerp(p.x, x, f); p.z = lerp(p.z, z, f); p.y = this.H(p.x, p.z); this.pal2.rotation.y = a; }
   go(id) { const n = this.def.nodes.find(n => n.id === id), A = this.hero.position.clone(); if (this.still || !n) { this.place(id); return Promise.resolve(); } const L = Math.hypot(n.x - A.x, n.z - A.z); return new Promise(ok => { this.path = { A, n, t: 0, dur: clamp(L / 11, .7, 2.6), ok }; setTimeout(() => { if (this.path && this.path.ok === ok) { this.place(id); ok(); } }, 4200); }); }
-  goal() { const p = this.hero.position, k = this.def.focus ?? .62; return new T.Vector3(p.x * k, p.y * .6 + 1.5, p.z * k); }
+  goal() { if (this.eye) { const a = this.hero.position, b = this.pal2?.position || a, k = this.eye[0]; return new T.Vector3(a.x + (b.x - a.x) * k, a.y + this.eye[1], a.z + (b.z - a.z) * k); } const p = this.hero.position, k = this.def.focus ?? .62; return new T.Vector3(p.x * k, p.y * .6 + 1.5, p.z * k); }
   project(n, up = 0) { const v = new T.Vector3(n.x, (n.y || 0) + up, n.z).project(this.cam), r = this.box; return { x: (v.x * .5 + .5) * r.w, y: (-v.y * .5 + .5) * r.h, ok: v.z < 1 }; }
   input() {
     const c = this.cv, pt = new Map(); let gap = 0, moved = 0;
     c.addEventListener('pointerdown', e => { pt.set(e.pointerId, [e.clientX, e.clientY]); try { c.setPointerCapture(e.pointerId); } catch {} gap = 0; moved = 0; });
-    c.addEventListener('pointermove', e => { const p = pt.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pt.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy); if (pt.size === 1) { this.yaw -= dx * .006; this.pitch = clamp(this.pitch + dy * .005, .12, 1.35); this.spin = 0; } else { const [a, b] = [...pt.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) this.dist = clamp(this.dist * gap / g, 14, 95); gap = g; } });
+    c.addEventListener('pointermove', e => { const p = pt.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pt.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy); if (pt.size === 1) { this.yaw -= dx * .006; this.pitch = clamp(this.pitch + dy * .005, .12, 1.35); this.spin = 0; } else { const [a, b] = [...pt.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) this.dist = clamp(this.dist * gap / g, this.eye ? 4 : 14, 95); gap = g; } });
     const up = e => { if (pt.delete(e.pointerId) && moved < 8 && e.type === 'pointerup') { const r = c.getBoundingClientRect(); this.tap?.(e.clientX - r.left, e.clientY - r.top); } gap = 0; }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
-    c.addEventListener('wheel', e => { e.preventDefault(); this.dist = clamp(this.dist * (1 + Math.sign(e.deltaY) * .09), 14, 95); }, { passive: false });
+    c.addEventListener('wheel', e => { e.preventDefault(); this.dist = clamp(this.dist * (1 + Math.sign(e.deltaY) * .09), this.eye ? 4 : 14, 95); }, { passive: false });
   }
   size() { const w = this.cv.clientWidth, h = this.cv.clientHeight, p = clamp(devicePixelRatio || 1, 1.4, 2) * this.scale; if (!w || !h) return false; if (!this.box || this.box.w !== w || this.box.h !== h || this.box.p !== p) { this.box = { w, h, p }; this.r.setPixelRatio(p); this.r.setSize(w, h, false); const W = Math.round(w * p), H = Math.round(h * p); this.main.c.dispose(); this.main.n.dispose(); this.main.c.depthTexture.dispose(); this.main = this.targets(W, H); } return true; }
   frame(now) {
     const dt = Math.min(.1, (now - this.last) / 1000); this.last = now; if (!this.sc || !this.size()) return;
     if (dt > .045) { if (++this.slow > 50 && this.scale > .55) { this.scale *= .82; this.slow = 0; } } else this.slow = Math.max(0, this.slow - 1);
-    if (!this.still) this.t += dt; const t = this.t; this.yaw += this.spin * dt; this.anim.forEach(f => f(t)); this.pal2?.userData.anim(t);
+    if (!this.still) this.t += dt; const t = this.t; this.yaw += this.spin * dt; this.anim.forEach(f => f(t)); this.pal2?.userData.anim(t); this.fig?.userData.anim(t);
     const p = this.path; if (p) { p.t = Math.min(1, p.t + dt / p.dur); const x = lerp(p.A.x, p.n.x, p.t), z = lerp(p.A.z, p.n.z, p.t); this.hero.rotation.y = Math.atan2(p.n.x - p.A.x, p.n.z - p.A.z); this.hero.position.set(x, this.H(x, z) + Math.abs(Math.sin(t * 9)) * .1, z); if (p.t === 1) { this.at = p.n; this.path = null; p.ok(); } }
     this.fig?.userData.walk(t, !!p); this.follow();
     this.look.lerp(this.goal(), this.still ? 1 : .07); const c = this.cam, d = this.dist * (this.box.w / this.box.h < 1.25 ? 1.2 : 1); c.aspect = this.box.w / this.box.h; c.position.set(this.look.x + Math.sin(this.yaw) * Math.cos(this.pitch) * d, this.look.y + Math.sin(this.pitch) * d, this.look.z + Math.cos(this.yaw) * Math.cos(this.pitch) * d); c.lookAt(this.look); c.updateProjectionMatrix();
