@@ -14,4 +14,4 @@
 </main>
 <dialog id="dlg"><div id="dlgb"></div></dialog>
 <script src="three.min.js"></script><script src="content.js"></script><script src="world.js"></script><script src="sealed.js"></script><script src="connect.js"></script><script src="live.js"></script><script src="sound.js"></script><script src="game.js"></script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>
+<script>if("serviceWorker" in navigator){const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&PL.debug().screen==="title")location.reload()});navigator.serviceWorker.register("sw.js").catch(()=>{})}</script></body></html>
