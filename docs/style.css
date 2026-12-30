@@ -68,3 +68,5 @@ dialog .entry{border-top:2px dotted var(--ink);padding-top:12px;margin-top:12px}
 .beside:has(.live:empty){display:none}.beside .live{margin-bottom:.2em}.by{display:flex;align-items:center;gap:12px;font-size:14px;margin-bottom:12px}.by button{width:auto;margin:0;border:0;background:none;box-shadow:none;padding:4px 6px;min-height:44px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .lamp{background:var(--alt)}
 #status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;border-top:2px dotted var(--ink);padding-top:6px;margin:12px 0 10px}#status button{width:auto;margin:0;border:0;background:none;box-shadow:none;padding:4px 6px;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.pin.new b{background:var(--acc)}.pin.new i{width:22px;height:22px;background:#fff}
+.pin.new,.pin.lead{z-index:2}
