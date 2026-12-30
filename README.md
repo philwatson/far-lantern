@@ -13,6 +13,7 @@ A story-led space adventure for phone and computer. No combat.
 - `src/marks.js`: how a journey shapes a traveller
 - `src/duo.js`: cues for two people sharing one phone
 - `src/game.js`: rules, saving, pages
+- `src/creed.js`: working notes for the live storyteller, encoded
 - `src/live.js`: the optional live storyteller (Claude)
 - `src/connect.js`: connecting a player's own AI. Keys stay in the player's browser
 - `src/sealed.js`: the hidden mysteries, encoded. **Decoding it spoils the game**
