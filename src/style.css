@@ -70,3 +70,4 @@ dialog .entry{border-top:2px dotted var(--ink);padding-top:12px;margin-top:12px}
 #status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;border-top:2px dotted var(--ink);padding-top:6px;margin:12px 0 10px}#status button{width:auto;margin:0;border:0;background:none;box-shadow:none;padding:4px 6px;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 .pin.new b{background:var(--acc)}.pin.new i{width:22px;height:22px;background:#fff}
 .pin.new,.pin.lead{z-index:2}
+#said{max-height:46vh;overflow-y:auto;margin-bottom:12px}#said p{margin-bottom:.55em}

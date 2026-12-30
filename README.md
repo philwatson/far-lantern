@@ -10,6 +10,7 @@ A story-led space adventure for phone and computer. No combat.
 - `src/pasts.js`: backgrounds, and the memories that go with them
 - `src/friends.js`: companion shapes and natures
 - `src/wardrobe.js`: patterns, lifeforms, hair, gender
+- `src/chat.js`: talking with the companion, and the rules that keep it kind
 - `src/game.js`: rules, saving, pages
 - `src/live.js`: the optional live storyteller (Claude)
 - `src/connect.js`: connecting a player's own AI. Keys stay in the player's browser
