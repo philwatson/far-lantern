@@ -71,3 +71,4 @@ dialog .entry{border-top:2px dotted var(--ink);padding-top:12px;margin-top:12px}
 .pin.new b{background:var(--acc)}.pin.new i{width:22px;height:22px;background:#fff}
 .pin.new,.pin.lead{z-index:2}
 #said{max-height:46vh;overflow-y:auto;margin-bottom:12px}#said p{margin-bottom:.55em}
+button.door{background:var(--acc);border-style:double;border-width:4px}button.duo{border-style:dashed}
