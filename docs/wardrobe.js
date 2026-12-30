@@ -24,10 +24,10 @@ const memo = {}; PL.swatch = (pat, a, b) => memo[pat + a + b] = memo[pat + a + b
 PL.LIFE = [
   ['Human', 'Two of everything, mostly', ['You count your fingers. Ten. It\'s a silly number, but you\'ve got used to it.']],
   ['Catfolk', 'Ears first, then the rest', ['Your ears have turned round before you have. It\'s nothing. It is, however, an interesting nothing.', 'There\'s a patch of sun. You stand in it. You couldn\'t tell anyone why it\'s important.']],
-  ['Frogfolk', 'Damp, and at peace', ['The air\'s got a bit of rain in it. You feel your whole skin say thank you.', 'You could jump that. You don\'t have to. It\'s just nice to look at a thing and know.']],
+  ['Frogfolk', 'Damp, and at peace', ['The air\'s got a bit of rain in it. You feel your whole skin say thank you.', 'You could jump that. It\'s a nice feeling, looking at a thing and knowing.']],
   ['Birdfolk', 'Light bones, long views', ['Something in you turns to face the wind, and takes its measure, and folds itself away again.', 'You\'ve got a feather loose. You leave it on a stone. Somebody will have a better day for it.']],
   ['Automaton', 'Assembled with care', ['A small wheel turns over behind your ribs, the way it does when a thing is beautiful. They never could find out what it was for.', 'You\'re ticking a little fast. You put a hand on the place, and it settles.']],
-  ['Leafling', 'Grown, not born', ['You turn your face to the light, and have, in effect, lunch.', 'The ground here is good. You can taste it through your boots. It\'s had a long life, and doesn\'t regret it.']],
+  ['Leafling', 'Grown from a very good seed', ['You turn your face to the light, and have, in effect, lunch.', 'The ground here is good. You can taste it through your boots. It\'s had a long life, and doesn\'t regret it.']],
   ['Deepfolk', 'From well below', ['There\'s too much up, here. You\'ll never get used to the up. It\'s magnificent, though.', 'Your colours are changing. You were trying to look calm. You\'ve gone the shade that means hope.']],
   ['Stonefolk', 'Slow to anger, slow to lunch', ['You stand still for a moment, and something small and trusting lands on your shoulder.', 'There\'s a very old pebble here. You nod to each other. You\'re fairly sure that you\'re related.']],
   ['Starborn', 'A little bright round the edges', ['Your shadow\'s all round you, faint, like a dress. You\'ve always been your own lamp.', 'One of the stars up there is family. You give a small flicker. After a time there\'s a small flicker back.']]

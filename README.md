@@ -2,7 +2,6 @@
 
 A story-led space adventure for phone and computer. No combat.
 
-
 - `src/world.js`: 3D places, figures and the four art styles
 - `src/content.js`: creation options, gear, fixtures, strangers, vistas (safe to read)
 - `src/more.js`: later additions to those decks. Only add to the ends; saved games count from the front

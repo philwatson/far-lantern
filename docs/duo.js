@@ -8,9 +8,9 @@ PL.CUES = [
   ['One of the stones is pretending to be a stone.', 'What is it really? How can you tell?', '"Don\'t look. It\'s doing so well."'],
   ['The traveller has the look they get when they are remembering something.', 'Ask them what this place reminds them of. A true thing, if they like.', '"You went somewhere just now. Can I come?"'],
   ['There is a sound, a long way off, under the other sounds.', 'What is making it? Is it happy?', '"Shh. There. No, THERE."'],
-  ['You have found something small on the ground, and have it behind your back.', 'Let them guess three times. What is it? You decide if they are right.', '"It isn\'t alive. It used to be useful. It\'s blue."'],
+  ['You have found something small on the ground, and have it behind your back.', 'Let them guess three times. What is it? You decide if they are right.', '"It used to be useful. It\'s blue. It\'s very pleased to be asked."'],
   ['You would quite like to live here.', 'Where would you put the bed? What would you see when you woke up?', '"I\'d have that hill as my hill."'],
-  ['This place is a tiny bit sad, and nobody has asked it why.', 'Ask the traveller what it might be missing. Could you leave it something?', '"I don\'t think it\'s a big sad. I think it\'s a Tuesday sad."'],
+  ['This place is a tiny bit sad, and nobody has asked it why.', 'Ask the traveller what it might be missing. Could you leave it something?', '"I think it\'s a Tuesday sad. They go off by themselves."'],
   ['The sky is a colour that does not have a name.', 'Name it together. You may use it from now on.', '"It\'s sort of... Wednesday-pink."'],
   ['You are not sure that you are brave enough for the next bit, and have not said so.', 'Tell them. Ask what they do when they feel like that.', '"I\'m fine. I\'m ninety percent fine."'],
   ['There ought to be a song about this place.', 'What is the first line? One of you says it, and the other says the second.', '"I\'ve got the tune. It\'s only one note, but it\'s a good one."'],
@@ -32,7 +32,7 @@ PL.CUES = [
   ['You think that this place has a favourite time of day.', 'When is it, and what happens then?', '"It\'s only pretending to be at its best now, to be polite."'],
   ['Somebody has lost something here, and would love to have it back.', 'What is it? How would you get it to them?', '"They\'ll be patting all their pockets."'],
   ['You could be a statue here. You would be good at it.', 'What are you both statues of? Hold it for a count of ten.', '"Ready? Don\'t breathe funny."'],
-  ['There is one thing about this place that you would change, and one you would never.', 'Which are they? Do you agree?', '"I\'d move that. Not far. Just to where it wants to be."'],
+  ['There is one thing about this place that you would change, and one you would never.', 'Which are they? Do you agree?', '"I\'d move that, just a bit, to where it wants to be."'],
   ['The traveller looks tired, in a nice way.', 'Ask what the best bit has been, so far. Tell them yours.', '"Mine\'s got you in it."'],
   ['A very small creature has asked you a question, and you did not know the answer.', 'What did it ask? Could you both work it out?', '"It was ever so polite about it."']
 ];
